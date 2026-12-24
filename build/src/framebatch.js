@@ -37,9 +37,6 @@ export const collectFrameBatch = ({ sources, originFrame, throughFrame, maxEntri
         if (source.confirmedHead < source.baseFrame) {
             throw new Error(`sources[${sourceIndex}].confirmedHead must be at or after baseFrame`);
         }
-        if (source.endFrame < source.startFrame) {
-            throw new Error(`sources[${sourceIndex}].endFrame must be at or after startFrame`);
-        }
         if (originFrame < source.baseFrame &&
             source.baseFrame > source.startFrame &&
             originFrame < source.endFrame) {
@@ -116,9 +113,6 @@ export const applyFrameBatch = ({ targets, entries, originFrame, receivedThrough
         }
         if (target.confirmedHead < target.baseFrame) {
             throw new Error('target.confirmedHead must be at or after baseFrame');
-        }
-        if (target.endFrame < target.startFrame) {
-            throw new Error('target.endFrame must be at or after startFrame');
         }
     }
     const acceptedEntries = [];

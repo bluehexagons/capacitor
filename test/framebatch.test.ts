@@ -106,9 +106,10 @@ describe('collectFrameBatch', () => {
   });
 
   test('empty late joiners do not consume the participating-source budget', () => {
-    const empty = Array.from({ length: 2 }, () => {
+    // One leaves as it would have started, the other before.
+    const empty = [5, 2].map((endFrame) => {
       const source = new Client<Input>({ startFrame: 5 });
-      source.deactivate(5);
+      source.deactivate(endFrame);
       return source;
     });
     assert.deepStrictEqual(
@@ -441,6 +442,26 @@ describe('applyFrameBatch', () => {
     });
 
     assert.strictEqual(applied.receivedThroughFrame, 2);
+  });
+
+  test('a target that left before it started does not hold back the others', () => {
+    const live = new Client<Input>({});
+    const absent = new Client<Input>({ startFrame: 5 });
+    absent.deactivate(2);
+
+    const applied = applyFrameBatch({
+      targets: new Map([
+        [1, live],
+        [2, absent],
+      ]),
+      entries: [entry(1, 0, 0), entry(2, 0, 0)],
+      originFrame: 0,
+      receivedThroughFrame: 0,
+      maxFrameLead: 8,
+    });
+
+    assert.strictEqual(applied.receivedThroughFrame, 1);
+    assert.deepStrictEqual(applied.staleEntries, [entry(2, 0, 0)]);
   });
 
   test('validates application coordinates', () => {

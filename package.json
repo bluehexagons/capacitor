@@ -1,6 +1,6 @@
 {
   "name": "@bluehexagons/capacitor",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "description": "Transport-neutral frame synchronization and rollback primitives",
   "keywords": [
     "client-server",

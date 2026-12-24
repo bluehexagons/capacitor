@@ -8,7 +8,10 @@ export interface FrameSource<V> {
   baseFrame: number;
   /** First absolute frame not yet confirmed by this source. */
   confirmedHead: number;
-  /** Exclusive end of participation; Infinity while active. */
+  /**
+   * Exclusive end of participation; Infinity while active. At or before
+   * `startFrame` when the participant left without contributing a frame.
+   */
   endFrame: number;
   read(frame: number): V | null;
 }
@@ -23,7 +26,10 @@ export interface FrameTarget<V> {
   baseFrame: number;
   /** Number of frame coordinates retained by this target. */
   capacity: number;
-  /** Exclusive end of participation; Infinity while active. */
+  /**
+   * Exclusive end of participation; Infinity while active. At or before
+   * `startFrame` when the participant left without contributing a frame.
+   */
   endFrame: number;
   commit(frame: number, value: V): CommitResult;
 }
@@ -110,9 +116,6 @@ export const collectFrameBatch = <V>({
     }
     if (source.confirmedHead < source.baseFrame) {
       throw new Error(`sources[${sourceIndex}].confirmedHead must be at or after baseFrame`);
-    }
-    if (source.endFrame < source.startFrame) {
-      throw new Error(`sources[${sourceIndex}].endFrame must be at or after startFrame`);
     }
     if (
       originFrame < source.baseFrame &&
@@ -255,9 +258,6 @@ export const applyFrameBatch = <K, V>({
     }
     if (target.confirmedHead < target.baseFrame) {
       throw new Error('target.confirmedHead must be at or after baseFrame');
-    }
-    if (target.endFrame < target.startFrame) {
-      throw new Error('target.endFrame must be at or after startFrame');
     }
   }
 
